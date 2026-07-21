@@ -1,6 +1,7 @@
 ﻿using Azure.Identity;
-using Microsoft.Graph;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Graph;
+using OneDriveApp;
 
 var configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
@@ -36,7 +37,15 @@ var graphClient = new GraphServiceClient(credential, scopes);
 
 Console.WriteLine("Signing in...\n");
 
+//Logging in
 var me = await graphClient.Me.GetAsync();
 
 Console.WriteLine($"\nSuccess! You are signed in as: {me?.DisplayName}");
 Console.WriteLine($"Email: {me?.UserPrincipalName}");
+
+//Creating a folder
+var oneDrive = new OneDriveService(graphClient);
+
+Console.WriteLine("\nCreating a test folder 'Test' in your OneDrive root...");
+var folder = await oneDrive.CreateFolderAsync("Test");
+Console.WriteLine($"Created folder '{folder.Name}' (id: {folder.Id})");
