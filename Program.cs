@@ -46,21 +46,34 @@ Console.WriteLine($"Email: {me?.UserPrincipalName}");
 //Creating a folder
 var oneDrive = new OneDriveService(graphClient);
 
-Console.WriteLine("\nCreating a test folder 'Test' in your OneDrive root...");
-var folder = await oneDrive.CreateFolderAsync("Test");
+Console.WriteLine("\nCreating a test folder 'GraphDemo' in your OneDrive root...");
+var folder = await oneDrive.CreateFolderAsync("GraphDemo");
 Console.WriteLine($"Created folder '{folder.Name}' (id: {folder.Id})");
 
 //Upload a file
 var sampleFilePath = Path.Combine(Path.GetTempPath(), "onedrive-sample.txt");
 File.WriteAllText(sampleFilePath, $"Hello from OneDriveApp! Generated at {DateTimeOffset.UtcNow:O}");
 
-Console.WriteLine($"\nUploading '{sampleFilePath}' to Test213...");
-var uploaded = await oneDrive.UploadFileAsync(sampleFilePath, "Test213");
+var originalHash = await HashUtil.ComputeSha256Async(sampleFilePath);
+Console.WriteLine($"\nOriginal file: {sampleFilePath}");
+Console.WriteLine($"  SHA256: {originalHash}");
+
+Console.WriteLine($"\nUploading to GraphDemo...");
+var uploaded = await oneDrive.UploadFileAsync(sampleFilePath, "GraphDemo");
 Console.WriteLine($"Uploaded '{uploaded.Name}' ({uploaded.Size} bytes, id: {uploaded.Id})");
 
-//Download a file
+//Download the same file back
 var downloadPath = Path.Combine(Path.GetTempPath(), $"onedrive-download-{Guid.NewGuid():N}.txt");
-
-Console.WriteLine($"\nDownloading '{uploaded.Name}' back to {downloadPath}...");
+Console.WriteLine($"\nDownloading back to {downloadPath}...");
 await oneDrive.DownloadFileAsync(uploaded.Id!, downloadPath);
-Console.WriteLine("Download complete.");
+
+//Hash the downloaded copy and verify
+var downloadedHash = await HashUtil.ComputeSha256Async(downloadPath);
+Console.WriteLine($"  SHA256: {downloadedHash}");
+
+var match = string.Equals(originalHash, downloadedHash, StringComparison.OrdinalIgnoreCase);
+Console.WriteLine("\n" + new string('=', 50));
+Console.WriteLine(match
+    ? "RESULT: MATCH — round-trip verified."
+    : "RESULT: MISMATCH — file was corrupted in transit.");
+Console.WriteLine(new string('=', 50));
