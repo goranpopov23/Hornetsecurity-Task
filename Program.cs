@@ -49,3 +49,11 @@ var oneDrive = new OneDriveService(graphClient);
 Console.WriteLine("\nCreating a test folder 'Test' in your OneDrive root...");
 var folder = await oneDrive.CreateFolderAsync("Test");
 Console.WriteLine($"Created folder '{folder.Name}' (id: {folder.Id})");
+
+//Upload a file
+var sampleFilePath = Path.Combine(Path.GetTempPath(), "onedrive-sample.txt");
+File.WriteAllText(sampleFilePath, $"Hello from OneDriveApp! Generated at {DateTimeOffset.UtcNow:O}");
+
+Console.WriteLine($"\nUploading '{sampleFilePath}' to Test213...");
+var uploaded = await oneDrive.UploadFileAsync(sampleFilePath, "Test213");
+Console.WriteLine($"Uploaded '{uploaded.Name}' ({uploaded.Size} bytes, id: {uploaded.Id})");

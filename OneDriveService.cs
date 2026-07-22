@@ -14,11 +14,6 @@ namespace OneDriveApp
         private string? _driveId;
 
         public OneDriveService(GraphServiceClient client) => _client = client;
-
-        /// <summary>
-        /// Almost every OneDrive call needs the drive's own ID first, not just
-        /// the signed-in user's ID. We fetch it once and cache it.
-        /// </summary>
         public async Task<string> GetDriveIdAsync()
         {
             if (_driveId is not null)
@@ -31,12 +26,6 @@ namespace OneDriveApp
                 ?? throw new InvalidOperationException("Could not resolve drive id.");
             return _driveId;
         }
-
-        /// <summary>
-        /// Creates a folder under the root. Throws if a folder or file with that
-        /// name already exists (conflictBehavior = "fail"), so we get an honest
-        /// error instead of silently creating "MyFolder 1".
-        /// </summary>
         public async Task<DriveItem> CreateFolderAsync(string name)
         {
             var driveId = await GetDriveIdAsync();
@@ -53,6 +42,24 @@ namespace OneDriveApp
 
             return await _client.Drives[driveId].Items["root"].Children.PostAsync(body)
                 ?? throw new InvalidOperationException("Folder creation returned no item.");
+        }
+
+        public async Task<DriveItem> UploadFileAsync(string localPath, string remoteFolder, string? remoteName = null)
+        {
+            if (!File.Exists(localPath))
+            {
+                throw new FileNotFoundException("Local file not found.", localPath);
+            }
+
+            var driveId = await GetDriveIdAsync();
+            remoteName ??= Path.GetFileName(localPath);
+
+            var itemPath = $"root:/{remoteFolder}/{remoteName}:";
+
+            await using var stream = File.OpenRead(localPath);
+
+            return await _client.Drives[driveId].Items[itemPath].Content.PutAsync(stream)
+                ?? throw new InvalidOperationException("Upload returned no item.");
         }
     }
 }
