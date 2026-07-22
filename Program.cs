@@ -57,3 +57,10 @@ File.WriteAllText(sampleFilePath, $"Hello from OneDriveApp! Generated at {DateTi
 Console.WriteLine($"\nUploading '{sampleFilePath}' to Test213...");
 var uploaded = await oneDrive.UploadFileAsync(sampleFilePath, "Test213");
 Console.WriteLine($"Uploaded '{uploaded.Name}' ({uploaded.Size} bytes, id: {uploaded.Id})");
+
+//Download a file
+var downloadPath = Path.Combine(Path.GetTempPath(), $"onedrive-download-{Guid.NewGuid():N}.txt");
+
+Console.WriteLine($"\nDownloading '{uploaded.Name}' back to {downloadPath}...");
+await oneDrive.DownloadFileAsync(uploaded.Id!, downloadPath);
+Console.WriteLine("Download complete.");

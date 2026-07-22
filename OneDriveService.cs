@@ -1,5 +1,6 @@
 ﻿using Microsoft.Graph;
 using Microsoft.Graph.Models;
+using Microsoft.Graph.Models.ODataErrors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,6 +30,19 @@ namespace OneDriveApp
         public async Task<DriveItem> CreateFolderAsync(string name)
         {
             var driveId = await GetDriveIdAsync();
+
+            try
+            {
+                var existing = await _client.Drives[driveId].Items[$"root:/{name}:"].GetAsync();
+                if (existing?.Folder is not null)
+                {
+                    return existing;
+                }
+            }
+            catch (ODataError error) when (error.ResponseStatusCode == 404)
+            {
+                
+            }
 
             var body = new DriveItem
             {
@@ -60,6 +74,17 @@ namespace OneDriveApp
 
             return await _client.Drives[driveId].Items[itemPath].Content.PutAsync(stream)
                 ?? throw new InvalidOperationException("Upload returned no item.");
+        }
+
+        public async Task DownloadFileAsync(string itemId, string localPath)
+        {
+            var driveId = await GetDriveIdAsync();
+
+            await using var remote = await _client.Drives[driveId].Items[itemId].Content.GetAsync()
+                ?? throw new InvalidOperationException("The item has no downloadable content.");
+
+            await using var local = File.Create(localPath);
+            await remote.CopyToAsync(local);
         }
     }
 }

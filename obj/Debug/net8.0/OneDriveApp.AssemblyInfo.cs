@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("OneDriveApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+60c73319aab70fe898fc640a50221d85aaab121e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b0a4fc4d3307b8f31d2e1ceaca199ac2faf2f52b")]
 [assembly: System.Reflection.AssemblyProductAttribute("OneDriveApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("OneDriveApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
